@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengatur Keuangan • Tabungan 100rb</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.18/dist/lenis.css" />
+
+  <style>
+    :root {
+      --bg-page: #fff5f8;
+      --bg-card: #ffffff;
+      --pink-50: #fff0f5;
+      --pink-100: #ffe1ec;
+      --pink-200: #ffc4da;
+      --pink-300: #ff9bc0;
+      --pink-400: #f472a6;
+      --pink-500: #e14d89;
+      --rose-text: #59263c;
+      --rose-muted: #9e6b80;
+      --border-soft: #f9d5e3;
+      --shadow-soft: 0 10px 28px -8px rgba(244, 114, 166, 0.22);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background:
+        radial-gradient(circle at top left, #ffe4ee 0%, transparent 45%),
+        radial-gradient(circle at bottom right, #ffd9e8 0%, transparent 40%),
+        var(--bg-page);
+      color: var(--rose-text);
+      min-height: 100vh;
+      padding: 18px 14px 48px;
+      line-height: 1.45;
+      position: relative;
+      z-index: 1;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header {
+      text-align: center;
+      padding: 14px 12px 6px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pink-100);
+      color: var(--pink-500);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--rose-text);
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--rose-muted);
+      margin-top: 4px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .stat-card.highlight {
+      background: linear-gradient(135deg, #ff9ec2 0%, #f472a6 100%);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .stat-card.highlight .stat-label {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--rose-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--rose-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--pink-100);
+      color: var(--pink-500);
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .store-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .store-item {
+      background: var(--pink-50);
+      border: 1.5px solid var(--pink-100);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .store-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .store-name {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--rose-text);
+      background: #fff;
+      border: 1px solid var(--pink-200);
+      border-radius: 10px;
+      padding: 6px 10px;
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .btn-remove {
+      background: #fff;
+      border: 1px solid var(--pink-200);
+      color: var(--pink-500);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--rose-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid var(--pink-200);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--rose-text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--pink-400);
+      box-shadow: 0 0 0 3px rgba(244, 114, 166, 0.18);
+    }
+
+    .custom-fee-wrap {
+      display: none;
+    }
+
+    .custom-fee-wrap.show {
+      display: block;
+    }
+
+    .store-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--pink-200);
+      font-size: 12px;
+    }
+
+    .store-result span {
+      color: var(--rose-muted);
+      font-weight: 600;
+    }
+
+    .store-result strong {
+      color: var(--pink-500);
+      font-weight: 800;
+    }
+
+    .btn-add {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--pink-100);
+      color: var(--pink-500);
+      border: 1.5px dashed var(--pink-300);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .alloc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--pink-50);
+    }
+
+    .alloc-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .alloc-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .alloc-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--rose-text);
+    }
+
+    .alloc-sub {
+      font-size: 11px;
+      color: var(--rose-muted);
+    }
+
+    .pct-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rose-muted);
+    }
+
+    .pct-input {
+      width: 52px;
+      text-align: center;
+      background: var(--pink-50);
+      border: 1.5px solid var(--pink-200);
+      border-radius: 10px;
+      padding: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pink-500);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .alloc-amount {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--rose-text);
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .pct-warning {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--pink-50);
+      color: var(--rose-muted);
+      text-align: center;
+    }
+
+    .pct-warning.error {
+      background: #ffe0e6;
+      color: #c92a54;
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sum-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+
+    .sum-item span {
+      color: var(--rose-muted);
+      font-weight: 600;
+    }
+
+    .sum-item strong {
+      font-weight: 800;
+      color: var(--rose-text);
+    }
+
+    .sum-divider {
+      height: 1.5px;
+      background: var(--pink-100);
+      margin: 4px 0;
+    }
+
+    .sum-item.final {
+      background: var(--pink-50);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--pink-200);
+    }
+
+    .sum-item.final span,
+    .sum-item.final strong {
+      color: var(--pink-500);
+      font-size: 14px;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      background: var(--pink-50);
+      border: 1.5px solid var(--pink-200);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #fff;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 1px solid var(--pink-100);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9bc0, #e14d89);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rose-text);
+      text-align: center;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--rose-muted);
+      padding-top: 4px;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: none;
+      color: var(--pink-500);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 6px;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header gs-reveal">
+      <div class="pill-badge">🎀 Tabungan Wajib Rp100.000</div>
+      <h1>Pengatur Keuangan</h1>
+      <p>Catat pemasukan store & atur sisa dana dengan rapi</p>
+    </header>
+
+    <section class="summary-grid gs-reveal">
+      <div class="stat-card">
+        <div class="stat-label">Penghasilan Kotor</div>
+        <div class="stat-value" id="cardKotor">Rp0</div>
+      </div>
+      <div class="stat-card highlight">
+        <div class="stat-label">Tabungan Tetap</div>
+        <div class="stat-value">Rp100.000</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kebutuhan</div>
+        <div class="stat-value" id="cardKebutuhan">Rp0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Siap Pakai</div>
+        <div class="stat-value" id="cardSiapPakai">Rp0</div>
+      </div>
+    </section>
+
+    <section class="section-card gs-reveal">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="section-num">1</span>
+          Pemasukan Store & Iuran
+        </div>
+      </div>
+
+      <div class="store-list" id="storeList"></div>
+
+      <button type="button" class="btn-add" id="btnAddStore">+ Tambah Store Baru</button>
+    </section>
+
+    <section class="section-card gs-reveal">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="section-num">2</span>
+          Alokasi Dana
+        </div>
+      </div>
+
+      <div class="alloc-row">
+        <div class="alloc-info">
+          <span class="alloc-name">Tabungan (Wajib Pas)</span>
+          <span class="alloc-sub">Dipotong pertama dari hasil bersih</span>
+        </div>
+        <div class="alloc-amount" style="color: var(--pink-500);">Rp100.000</div>
+      </div>
+
+      <div class="alloc-row">
+        <div class="alloc-info">
+          <span class="alloc-name">Sisa Setelah Tabungan</span>
+          <span class="alloc-sub">Dana yang dibagi ke 3 pos</span>
+        </div>
+        <div class="alloc-amount" id="allocSisa">Rp0</div>
+      </div>
+
+      <div class="alloc-row">
+        <div class="alloc-info">
+          <span class="alloc-name">Dana Darurat</span>
+          <span class="alloc-sub">Persentase dari sisa</span>
+        </div>
+        <div class="pct-wrap">
+          <input type="number" class="pct-input" id="pctDarurat" min="0" max="100" value="25" />%
+          <div class="alloc-amount" id="allocDarurat">Rp0</div>
+        </div>
+      </div>
+
+      <div class="alloc-row">
+        <div class="alloc-info">
+          <span class="alloc-name">Kebutuhan</span>
+          <span class="alloc-sub">Persentase dari sisa</span>
+        </div>
+        <div class="pct-wrap">
+          <input type="number" class="pct-input" id="pctKebutuhan" min="0" max="100" value="35" />%
+          <div class="alloc-amount" id="allocKebutuhan">Rp0</div>
+        </div>
+      </div>
+
+      <div class="alloc-row">
+        <div class="alloc-info">
+          <span class="alloc-name">Siap Pakai</span>
+          <span class="alloc-sub">Persentase dari sisa</span>
+        </div>
+        <div class="pct-wrap">
+          <input type="number" class="pct-input" id="pctSiapPakai" min="0" max="100" value="40" />%
+          <div class="alloc-amount" id="allocSiapPakai">Rp0</div>
+        </div>
+      </div>
+
+      <div class="pct-warning" id="pctStatus">Total persentase: 100% ✓</div>
+    </section>
+
+    <section class="section-card gs-reveal">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="section-num">3</span>
+          Ringkasan Hasil Bersih
+        </div>
+      </div>
+
+      <div class="summary-list">
+        <div class="sum-item">
+          <span>Total Penghasilan Kotor</span>
+          <strong id="sumKotor">Rp0</strong>
+        </div>
+        <div class="sum-item">
+          <span>Total Biaya Iuran Otomatis</span>
+          <strong id="sumIuran">Rp0</strong>
+        </div>
+        <div class="sum-item">
+          <span>Total Hasil Bersih Store</span>
+          <strong id="sumBersih">Rp0</strong>
+        </div>
+        <div class="sum-divider"></div>
+        <div class="sum-item">
+          <span>Tabungan (Wajib Pas)</span>
+          <strong>Rp100.000</strong>
+        </div>
+        <div class="sum-item">
+          <span>Sisa Setelah Tabungan</span>
+          <strong id="sumSisa">Rp0</strong>
+        </div>
+        <div class="sum-item">
+          <span>Alokasi Dana Darurat</span>
+          <strong id="sumDarurat">Rp0</strong>
+        </div>
+        <div class="sum-item">
+          <span>Alokasi Kebutuhan</span>
+          <strong id="sumKebutuhan">Rp0</strong>
+        </div>
+        <div class="sum-item final">
+          <span>Hasil Bersih Akhir / Siap Pakai</span>
+          <strong id="sumSiapPakai">Rp0</strong>
+        </div>
+      </div>
+
+      <div class="status-box">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-text" id="statusText">Masukkan penghasilan store untuk mulai menghitung ✨</div>
+      </div>
+    </section>
+
+    <footer class="footer-note gs-reveal">
+      <p>Data tersimpan otomatis di HP/browser ini 💕</p>
+      <button type="button" class="btn-reset" id="btnReset">Reset semua data</button>
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "pengatur_keuangan_pink_v2";
+      const TABUNGAN_WAJIB = 100000;
+
+      const IURAN_OPTIONS = [
+        ">=6rb: 3rb",
+        "2rb-5rb: 1rb | >=6rb: 3rb",
+        ">10rb: 3rb",
+        "Custom",
+        "Tidak Ada"
+      ];
+
+      const DEFAULT_STATE = {
+        stores: [
+          { id: 1, name: "scoopaws", income: "", type: ">=6rb: 3rb", customFee: "" },
+          { id: 2, name: "srcrapbook", income: "", type: ">=6rb: 3rb", customFee: "" },
+          { id: 3, name: "chiccowie", income: "", type: "2rb-5rb: 1rb | >=6rb: 3rb", customFee: "" },
+          { id: 4, name: "lollikith", income: "", type: ">10rb: 3rb", customFee: "" }
+        ],
+        pct: {
+          darurat: 25,
+          kebutuhan: 35,
+          siapPakai: 40
+        }
+      };
+
+      function cloneDefault() {
+        return {
+          stores: DEFAULT_STATE.stores.map(function (s) {
+            return {
+              id: s.id,
+              name: s.name,
+              income: s.income,
+              type: s.type,
+              customFee: s.customFee
+            };
+          }),
+          pct: {
+            darurat: DEFAULT_STATE.pct.darurat,
+            kebutuhan: DEFAULT_STATE.pct.kebutuhan,
+            siapPakai: DEFAULT_STATE.pct.siapPakai
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            var parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.stores) && parsed.stores.length > 0 && parsed.pct) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return cloneDefault();
+      }
+
+      var state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function formatRp(num) {
+        var n = Math.round(Number(num) || 0);
+        return "Rp" + n.toLocaleString("id-ID");
+      }
+
+      function calcFee(store) {
+        var inc = Number(store.income) || 0;
+        var type = String(store.type || "").trim();
+        if (type === ">=6rb: 3rb") return inc >= 6000 ? 3000 : 0;
+        if (type === "2rb-5rb: 1rb | >=6rb: 3rb") {
+          if (inc >= 6000) return 3000;
+          if (inc >= 2000) return 1000;
+          return 0;
+        }
+        if (type === ">10rb: 3rb") return inc > 10000 ? 3000 : 0;
+        if (type === "Custom") return Number(store.customFee) || 0;
+        return 0;
+      }
+
+      var storeListEl = document.getElementById("storeList");
+
+      function escapeAttr(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;");
+      }
+
+      function renderStores() {
+        if (!storeListEl) return;
+        storeListEl.innerHTML = "";
+
+        state.stores.forEach(function (store, idx) {
+          var fee = calcFee(store);
+          var net = Math.max(0, (Number(store.income) || 0) - fee);
+
+          var optionsHtml = IURAN_OPTIONS.map(function (opt) {
+            var selected = store.type === opt ? " selected" : "";
+            return '<option value="' + escapeAttr(opt) + '"' + selected + ">" + opt + "</option>";
+          }).join("");
+
+          var removeBtn = state.stores.length > 1
+            ? '<button type="button" class="btn-remove" data-remove="' + idx + '" aria-label="Hapus store">×</button>'
+            : "";
+
+          var customShow = store.type === "Custom" ? " show" : "";
+
+          var item = document.createElement("div");
+          item.className = "store-item";
+          item.innerHTML =
+            '<div class="store-top">' +
+              '<input type="text" class="store-name" value="' + escapeAttr(store.name) + '" placeholder="Nama store..." data-field="name" data-idx="' + idx + '" />' +
+              removeBtn +
+            "</div>" +
+            '<div class="field-row">' +
+              '<div class="field">' +
+                "<label>Penghasilan Kotor</label>" +
+                '<input type="number" inputmode="numeric" placeholder="0" value="' + escapeAttr(store.income) + '" data-field="income" data-idx="' + idx + '" />' +
+              "</div>" +
+              '<div class="field">' +
+                "<label>Tipe Iuran</label>" +
+                '<select data-field="type" data-idx="' + idx + '">' + optionsHtml + "</select>" +
+              "</div>" +
+            "</div>" +
+            '<div class="field custom-fee-wrap' + customShow + '">' +
+              "<label>Iuran Custom (Rp)</label>" +
+              '<input type="number" inputmode="numeric" placeholder="Masukkan nominal..." value="' + escapeAttr(store.customFee) + '" data-field="customFee" data-idx="' + idx + '" />' +
+            "</div>" +
+            '<div class="store-result">' +
+              '<span>Iuran: <strong class="js-fee">' + formatRp(fee) + "</strong></span>" +
+              '<span>Bersih: <strong class="js-net">' + formatRp(net) + "</strong></span>" +
+            "</div>";
+
+          storeListEl.appendChild(item);
+        });
+      }
+
+      function updateTotals() {
+        var totalKotor = 0;
+        var totalIuran = 0;
+        var totalBersih = 0;
+
+        var items = storeListEl ? storeListEl.querySelectorAll(".store-item") : [];
+        state.stores.forEach(function (store, idx) {
+          var inc = Number(store.income) || 0;
+          var fee = calcFee(store);
+          var net = Math.max(0, inc - fee);
+
+          totalKotor += inc;
+          totalIuran += fee;
+          totalBersih += net;
+
+          if (items[idx]) {
+            items[idx].querySelector(".js-fee").textContent = formatRp(fee);
+            items[idx].querySelector(".js-net").textContent = formatRp(net);
+          }
+        });
+
+        var sisa = Math.max(0, totalBersih - TABUNGAN_WAJIB);
+        var pD = Number(state.pct.darurat) || 0;
+        var pK = Number(state.pct.kebutuhan) || 0;
+        var pS = Number(state.pct.siapPakai) || 0;
+        var totalPct = pD + pK + pS;
+
+        var darurat = sisa * (pD / 100);
+        var kebutuhan = sisa * (pK / 100);
+        var siapPakai = sisa * (pS / 100);
+
+        document.getElementById("cardKotor").textContent = formatRp(totalKotor);
+        document.getElementById("cardKebutuhan").textContent = formatRp(kebutuhan);
+        document.getElementById("cardSiapPakai").textContent = formatRp(siapPakai);
+
+        document.getElementById("allocSisa").textContent = formatRp(sisa);
+        document.getElementById("allocDarurat").textContent = formatRp(darurat);
+        document.getElementById("allocKebutuhan").textContent = formatRp(kebutuhan);
+        document.getElementById("allocSiapPakai").textContent = formatRp(siapPakai);
+
+        var pctStatus = document.getElementById("pctStatus");
+        if (totalPct === 100) {
+          pctStatus.textContent = "Total persentase: 100% ✓";
+          pctStatus.classList.remove("error");
+        } else {
+          pctStatus.textContent = "Total persentase: " + totalPct + "% (sebaiknya pas 100%)";
+          pctStatus.classList.add("error");
+        }
+
+        document.getElementById("sumKotor").textContent = formatRp(totalKotor);
+        document.getElementById("sumIuran").textContent = formatRp(totalIuran);
+        document.getElementById("sumBersih").textContent = formatRp(totalBersih);
+        document.getElementById("sumSisa").textContent = formatRp(sisa);
+        document.getElementById("sumDarurat").textContent = formatRp(darurat);
+        document.getElementById("sumKebutuhan").textContent = formatRp(kebutuhan);
+        document.getElementById("sumSiapPakai").textContent = formatRp(siapPakai);
+
+        var pctProgress = Math.min(100, Math.round((totalBersih / TABUNGAN_WAJIB) * 100));
+        document.getElementById("progressFill").style.width = pctProgress + "%";
+
+        var statusText = document.getElementById("statusText");
+        if (totalBersih === 0) {
+          statusText.textContent = "Masukkan penghasilan store untuk mulai menghitung ✨";
+        } else if (totalBersih < TABUNGAN_WAJIB) {
+          statusText.textContent = "Kurang " + formatRp(TABUNGAN_WAJIB - totalBersih) + " lagi untuk mencapai tabungan Rp100.000 💪";
+        } else {
+          statusText.textContent = "Target tabungan Rp100.000 tercapai! 🎉 Sisa " + formatRp(sisa) + " siap dibagi.";
+        }
+
+        saveState();
+      }
+
+      if (storeListEl) {
+        storeListEl.addEventListener("input", function (e) {
+          var idx = e.target.getAttribute("data-idx");
+          var field = e.target.getAttribute("data-field");
+          if (idx === null || !field) return;
+          state.stores[Number(idx)][field] = e.target.value;
+          updateTotals();
+        });
+
+        storeListEl.addEventListener("change", function (e) {
+          var idx = e.target.getAttribute("data-idx");
+          var field = e.target.getAttribute("data-field");
+          if (idx === null || field !== "type") return;
+          state.stores[Number(idx)].type = e.target.value;
+          var card = e.target.closest(".store-item");
+          if (card) {
+            var wrap = card.querySelector(".custom-fee-wrap");
+            if (wrap) wrap.classList.toggle("show", e.target.value === "Custom");
+          }
+          updateTotals();
+        });
+
+        storeListEl.addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-remove]");
+          if (!btn) return;
+          var removeIdx = Number(btn.getAttribute("data-remove"));
+          state.stores.splice(removeIdx, 1);
+          renderStores();
+          updateTotals();
+        });
+      }
+
+      var btnAddStore = document.getElementById("btnAddStore");
+      if (btnAddStore) {
+        btnAddStore.addEventListener("click", function () {
+          state.stores.push({
+            id: Date.now(),
+            name: "Store Baru",
+            income: "",
+            type: ">=6rb: 3rb",
+            customFee: ""
+          });
+          renderStores();
+          updateTotals();
+          if (window.gsap && storeListEl && storeListEl.lastElementChild) {
+            gsap.from(storeListEl.lastElementChild, { y: 12, opacity: 0, duration: 0.35, clearProps: "transform" });
+          }
+        });
+      }
+
+      var pctInputs = {
+        darurat: document.getElementById("pctDarurat"),
+        kebutuhan: document.getElementById("pctKebutuhan"),
+        siapPakai: document.getElementById("pctSiapPakai")
+      };
+
+      Object.keys(pctInputs).forEach(function (key) {
+        var inp = pctInputs[key];
+        if (!inp) return;
+        inp.value = state.pct[key];
+        inp.addEventListener("input", function () {
+          state.pct[key] = Number(inp.value) || 0;
+          updateTotals();
+        });
+      });
+
+      var btnReset = document.getElementById("btnReset");
+      if (btnReset) {
+        btnReset.addEventListener("click", function () {
+          state = cloneDefault();
+          if (pctInputs.darurat) pctInputs.darurat.value = state.pct.darurat;
+          if (pctInputs.kebutuhan) pctInputs.kebutuhan.value = state.pct.kebutuhan;
+          if (pctInputs.siapPakai) pctInputs.siapPakai.value = state.pct.siapPakai;
+          renderStores();
+          updateTotals();
+        });
+      }
+
+      renderStores();
+      updateTotals();
+
+      // Safe Lenis + GSAP initialization
+      try {
+        if (typeof Lenis !== "undefined") {
+          var lenis = new Lenis({ duration: 1.0, smoothWheel: true, touchMultiplier: 1.2 });
+          function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+          }
+          requestAnimationFrame(raf);
+          if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+            gsap.registerPlugin(ScrollTrigger);
+            lenis.on("scroll", ScrollTrigger.update);
+          }
+        }
+        if (typeof gsap !== "undefined") {
+          gsap.from(".gs-reveal", {
+            y: 16,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: "power2.out",
+            clearProps: "transform,opacity"
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <script type="module">
+    try {
+      const { press, animate } = await import("https://cdn.jsdelivr.net/npm/motion@11.15.0/+esm");
+      const addBtn = document.getElementById("btnAddStore");
+      if (addBtn && press && animate) {
+        press(addBtn, (el) => {
+          animate(el, { scale: 0.96 }, { duration: 0.1 });
+          return () => animate(el, { scale: 1 }, { duration: 0.16 });
+        });
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
